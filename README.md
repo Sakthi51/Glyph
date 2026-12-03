@@ -1,70 +1,59 @@
-# <img src="icons/icon48.png" width="40" height="40" align="absmiddle"> Glyph
+# Glyph
 
+> Replace any website's font with the macOS system font. Preserves code blocks, icon fonts, and page layout.
 
+![Before and After](screenshots/Project%20screenshot.png)
 
-A Chrome extension that replaces website fonts with your operating system's native font (SF Pro on macOS, Segoe UI on Windows). Automatically detects and preserves code/monospace fonts.
+---
 
-![Glyph Extension](screenshots/Project%20screenshot.png)
+## What it does
 
-## Features
+Glyph injects the native macOS system font (`-apple-system, BlinkMacSystemFont`) into every website you visit. Text looks sharper and more native — like it belongs on your Mac.
 
-- One-click toggle per site or globally
-- Auto-detects monospace/code fonts and leaves them untouched
-- Works on any website
-- Zero data collection, fully offline
-- Handles SPAs, lazy-loaded content, and dynamic rendering
+It is smart about what it skips:
+- Code blocks and monospace fonts stay untouched
+- Icon fonts (Font Awesome, Material Icons, etc.) are preserved
+- You can toggle it per-site or globally
 
-## Before & After
+---
 
-| Site | Before | After |
-|:---:|:---:|:---:|
-| **YouTube** | ![Before YT](screenshots/Before%20yt.png) | ![After YT](screenshots/After%20yt.png) |
-| **Medium** | ![Before Medium](screenshots/Before%20medium.png) | ![After Medium](screenshots/After%20medium.png) |
-| **GeeksforGeeks** | ![Before GFG](screenshots/Before%20GFG.png) | ![After GFG](screenshots/After%20GFG.png) |
+## Before / After
 
-## Install (Development)
+| Before | After |
+|---|---|
+| ![Before Medium](screenshots/Before%20medium.png) | ![After Medium](screenshots/After%20medium.png) |
+| ![Before YouTube](screenshots/Before%20yt.png) | ![After YouTube](screenshots/After%20yt.png) |
+| ![Before GFG](screenshots/Before%20GFG.png) | ![After GFG](screenshots/After%20GFG.png) |
 
-1. Clone this repo
-2. Open `chrome://extensions` in Chrome
-3. Enable **Developer mode** (top-right toggle)
-4. Click **Load unpacked** → select this folder
-5. Navigate to any website → click the extension icon → toggle on
+---
 
-> **Incognito mode:** To use Glyph in Incognito, go to `chrome://extensions` → find Glyph → click **Details** → enable **Allow in Incognito**.
+## Install
 
-## How It Works
+1. Download or clone this repo
+2. Open Chrome → `chrome://extensions`
+3. Enable **Developer mode** (top right)
+4. Click **Load unpacked** → select the `glyph-chrome` folder
 
-The extension uses a simple, reliable strategy:
-
-1. **Read** every element's computed `font-family`
-2. If it's monospace or an icon font → **skip** (don't touch)
-3. If it's a regular text font → **override** to system font
-
-This guarantees code blocks, terminal output, and icon fonts are never affected, regardless of which website you're on.
+---
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `manifest.json` | Extension config |
-| `content.js` | Core logic: detects fonts and applies override |
-| `background.js` | Manages per-site state and script injection |
-| `popup.html/js` | Extension popup UI |
-| `options.html/js` | Full options page |
-| `docs/privacy-policy.md` | Privacy policy for Chrome Web Store |
+| `manifest.json` | Extension config (Chrome MV2) |
+| `content.js` | Font injection into pages |
+| `background.js` | Per-site toggle state |
+| `popup.html/js` | Toolbar popup UI |
+| `options.html/js` | Settings page |
 
-## Chrome Web Store Submission
+---
 
-1. Create icons at 16x16, 48x48, 128x128 px (replace placeholders in `icons/`)
-2. Take 3-5 screenshots (1280x800 or 640x400)
-3. Host privacy policy (e.g., GitHub Pages from `docs/privacy-policy.md`)
-4. Zip this folder and upload at https://chrome.google.com/webstore/devconsole
-5. Fill in listing details, attach screenshots, link privacy policy
+## Version
 
-## Privacy
+**v1.1.0** — Chrome extension (Manifest V2)
 
-This extension collects no data. See [Privacy Policy](docs/privacy-policy.md).
+A Firefox version is also available separately.
 
-## License
+---
 
-MIT
+*Built by [Sakthi51](https://github.com/Sakthi51)*

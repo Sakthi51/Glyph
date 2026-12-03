@@ -1,11 +1,10 @@
 {
-  "manifest_version": 3,
+  "manifest_version": 2,
   "name": "Glyph",
-  "version": "1.0.0",
-  "description": "Replace any website's font with your system's native font. Auto-detects and preserves code/monospace fonts.",
-  "permissions": ["storage", "activeTab", "scripting", "tabs"],
-  "host_permissions": ["*://*/*"],
-  "action": {
+  "version": "1.1.0",
+  "description": "Replace any website's font with macOS system font. Preserves code and icon fonts.",
+  "permissions": ["storage", "activeTab", "tabs", "*://*/*"],
+  "browser_action": {
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -19,15 +18,19 @@
     "128": "icons/icon128.png"
   },
   "background": {
-    "service_worker": "background.js"
+    "scripts": ["background.js"],
+    "persistent": false
   },
   "content_scripts": [
     {
       "matches": ["*://*/*"],
       "js": ["content.js"],
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "all_frames": true
     }
   ],
-  "options_page": "options.html"
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }

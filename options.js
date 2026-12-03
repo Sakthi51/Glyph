@@ -1,3 +1,6 @@
+// Glyph — Options page (Chrome) v1.1.0
+// Identical logic to Firefox version; uses chrome.* API instead of browser.*
+
 document.addEventListener('DOMContentLoaded', async () => {
   const globalToggle = document.getElementById('global-toggle');
   const siteList = document.getElementById('site-list');
@@ -8,8 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const searchInput = document.getElementById('search-input');
   const siteCount = document.getElementById('site-count');
 
-  // Theme
-  let currentTheme = (await chrome.storage.sync.get({ theme: 'system' })).theme;
+  let currentTheme = (await chrome.storage.local.get({ theme: 'system' })).theme;
   applyTheme(currentTheme);
 
   function applyTheme(theme) {
@@ -27,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.addEventListener('click', async () => {
       currentTheme = btn.dataset.theme;
       applyTheme(currentTheme);
-      await chrome.storage.sync.set({ theme: currentTheme });
+      await chrome.storage.local.set({ theme: currentTheme });
       showToast();
     });
   });
@@ -38,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function render() {
-    const data = await chrome.storage.sync.get({ enabledSites: {}, globalEnabled: false });
+    const data = await chrome.storage.local.get({ enabledSites: {}, globalEnabled: false });
     globalToggle.checked = data.globalEnabled;
 
     const sites = Object.keys(data.enabledSites).sort();
@@ -90,18 +92,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     siteList.querySelectorAll('.remove-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
         const site = e.currentTarget.dataset.site;
-        const d = await chrome.storage.sync.get({ enabledSites: {} });
+        const d = await chrome.storage.local.get({ enabledSites: {}, removedSites: {} });
         delete d.enabledSites[site];
-        await chrome.storage.sync.set({ enabledSites: d.enabledSites });
+        // Mark as explicitly removed so onInstalled won't re-add it from DEFAULT_SITES
+        d.removedSites[site] = true;
+        await chrome.storage.local.set({ enabledSites: d.enabledSites, removedSites: d.removedSites });
         showToast();
         render();
       });
     });
 
-    // Update count
     siteCount.textContent = `${sites.length} site${sites.length !== 1 ? 's' : ''}`;
-
-    // Apply current search filter
     filterSites(searchInput.value);
   }
 
@@ -111,13 +112,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     let visible = 0;
 
     items.forEach(item => {
-      const hostname = item.querySelector('.site-hostname').textContent.toLowerCase();
-      const match = !q || hostname.includes(q);
+      const h = item.querySelector('.site-hostname').textContent.toLowerCase();
+      const match = !q || h.includes(q);
       item.classList.toggle('hidden', !match);
       if (match) visible++;
     });
 
-    // Show no results message
     const existing = siteList.querySelector('.no-results');
     if (existing) existing.remove();
 
@@ -129,26 +129,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  searchInput.addEventListener('input', () => {
-    filterSites(searchInput.value);
-  });
+  searchInput.addEventListener('input', () => filterSites(searchInput.value));
 
   globalToggle.addEventListener('change', async () => {
-    await chrome.storage.sync.set({ globalEnabled: globalToggle.checked });
+    await chrome.storage.local.set({ globalEnabled: globalToggle.checked });
     showToast();
   });
 
   addBtn.addEventListener('click', async () => {
-    let hostname = addInput.value.trim().toLowerCase();
-    if (!hostname) return;
+    let h = addInput.value.trim().toLowerCase();
+    if (!h) return;
     try {
-      if (hostname.includes('://')) hostname = new URL(hostname).hostname;
+      if (h.includes('://')) h = new URL(h).hostname;
     } catch (e) {}
-    hostname = hostname.replace(/^www\./, '');
+    h = h.replace(/^www\./, '');
 
-    const data = await chrome.storage.sync.get({ enabledSites: {} });
-    data.enabledSites[hostname] = { enabled: true, favicon: `https://www.google.com/s2/favicons?domain=${hostname}&sz=32` };
-    await chrome.storage.sync.set({ enabledSites: data.enabledSites });
+    const data = await chrome.storage.local.get({ enabledSites: {}, removedSites: {} });
+    data.enabledSites[h] = { enabled: true, favicon: `https://www.google.com/s2/favicons?domain=${h}&sz=32` };
+    // If user re-adds a site they previously removed, clear the removed marker
+    delete data.removedSites[h];
+    await chrome.storage.local.set({ enabledSites: data.enabledSites, removedSites: data.removedSites });
     addInput.value = '';
     showToast();
     render();
